@@ -44,5 +44,6 @@ export const typeDefs = /* GraphQL */ `
     updatePost(id: ID!, input: PostInput!): EditorPost!
     publishPost(id: ID!): EditorPost!
     unpublishPost(id: ID!): EditorPost!
+    deletePost(id: ID!): Boolean!
   }
 `;

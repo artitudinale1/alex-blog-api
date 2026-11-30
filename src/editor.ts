@@ -82,9 +82,9 @@ function requireWriter(ctx: AppContext | undefined): 'editor' | 'agent' {
   return 'editor';
 }
 
-function requireEditorOnly(ctx: AppContext | undefined): void {
+function requireEditorOnly(ctx: AppContext | undefined, action = 'publish or unpublish'): void {
   if (ctx?.editor) return;
-  if (ctx?.agent) throw new GraphQLError('Agents cannot publish or unpublish', { extensions: { code: 'FORBIDDEN' } });
+  if (ctx?.agent) throw new GraphQLError(`Agents cannot ${action}`, { extensions: { code: 'FORBIDDEN' } });
   if (ctx?.authFailure) requireEditor(ctx);
   const agentError = agentCredentialError(ctx);
   if (agentError) throw agentError;
@@ -269,6 +269,13 @@ export function editorResolvers(collection: Collection<PostDocument>) {
         );
         if (!updated) throw notFound();
         return toEditorPost(updated);
+      },
+      deletePost: async (_: unknown, args: { id: string }, ctx?: AppContext) => {
+        requireEditorOnly(ctx, 'delete posts');
+        const _id = parseObjectId(args.id);
+        const { deletedCount } = await collection.deleteOne({ _id });
+        if (deletedCount === 0) throw notFound();
+        return true;
       },
     },
   };
