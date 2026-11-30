@@ -33,6 +33,7 @@ Authenticated operations, executed only with a valid editor token:
 - `updatePost(id: ID!, input: PostInput!): EditorPost!` changes title, slug, excerpt, Markdown, category, tags, and the optional cover URL. It does not change `_id`, `status`, or `publishedAt`. Omitting `tags` keeps the current tags. Omitting `coverImageUrl` keeps the current cover; `null` clears it.
 - `publishPost(id: ID!): EditorPost!` sets `published`. The first publish sets `publishedAt` to the current time. A later publish keeps the original timestamp.
 - `unpublishPost(id: ID!): EditorPost!` sets `draft` and leaves `publishedAt` and the body untouched, so the public filters hide it.
+- `deletePost(id: ID!): Boolean!` permanently deletes a draft or published post and returns `true`. An invalid ObjectId returns `BAD_USER_INPUT` and a missing post returns `NOT_FOUND`. Only allow-listed human editors can delete posts. Agent credentials return `FORBIDDEN`. Associated image files are retained because other posts may share them.
 
 `EditorPost` adds `status` (`DRAFT` or `PUBLISHED`) and a nullable `publishedAt`. `PostInput` requires title (max 160), slug (lowercase hyphenated, max 80, unique), excerpt (max 300), Markdown (max 100000), and category. Tags are optional, deduplicated, and capped at 20. Invalid input returns `BAD_USER_INPUT`. A duplicate slug returns that same code and does not replace the other post.
 

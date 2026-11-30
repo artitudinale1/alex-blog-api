@@ -13,7 +13,7 @@ describe('public GraphQL contract', () => {
     ]);
     expect((post as GraphQLObjectType).getFields().coverImageUrl.type.toString()).toBe('String');
     expect(Object.keys(schema.getMutationType()?.getFields() ?? {}).sort()).toEqual([
-      'createPost', 'publishPost', 'unpublishPost', 'updatePost',
+      'createPost', 'deletePost', 'publishPost', 'unpublishPost', 'updatePost',
     ]);
     expect(schema.getMutationType()?.getFields().createPost.args.map((arg) => arg.name)).toEqual(['input']);
     const leaked = await graphql({
